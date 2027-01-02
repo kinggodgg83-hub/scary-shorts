@@ -12,6 +12,18 @@ The `realistic` style is retired. Check `posted.md` for every past story and for
 - Usually one full story. About one in three is a two-part story: part 1 ends on a real cliffhanger and says part 2 is tomorrow;
   part 2 is the next day's video, opens with a one-line recap and finishes the story. Put "(Part 1)" / "(Part 2)" in the title.
 
+## Look and energy (the user sent an example on Jan 1 and wants "animation like this")
+Every video must look and move like the "numbers" episode in `maker/blocky/`, which was built to match that example:
+- Cartoon 3D: flat toon shading, thick dark ink outlines, hot purple/pink/gold sunset with a giant sun, colourful city towers.
+- Something big in the first second (riding on a van, a chase, a fall), and a new shot or camera angle every 1-3 seconds.
+- Nonstop motion: dancing on the beat, squash and stretch, jumps, camera tilt, punch-in on every cut, shake on impacts.
+- Big action where the story allows: chases, explosions (`boom`), flying debris (`shards`), money (`rain`, `burst`, `trail`), crashes.
+- Pop-up sticker cards and big slanted titles (`ST` in `render.py`), and heavy captions with the spoken word in yellow.
+- Upbeat 128 bpm beat that drops out before key moments, plus whoosh, pop, ding, blast and engine sounds. Voices stay clearly louder.
+- Our own characters and town only. Do not copy the example's mascot, its text, or any other creator's characters.
+Helpers in `scene.js`: `car`, `drv`, `scroll` (endless city street), `pose`, `dance`, `sprint`, `cheer`, `ding`, `DAY`, `NIGHT`, `text` (sign).
+Make new scenes, vehicles, props and palettes for each story, so episodes do not look the same.
+
 ## Steps
 1. `maker/setup.sh blocky <workdir>` (workdir outside this repo). The code there is the finished "numbers" episode.
 2. Put the new lines in `L` in `voice.py` (speaker, line, pause, scene name). Run `python3 voice.py`.
@@ -21,8 +33,8 @@ The `realistic` style is retired. Check `posted.md` for every past story and for
    blinking, lips synced to speech (`o.mo=AMP(t)`), idle breathing, walk cycle, gestures while talking, reactions with overshoot,
    props that fall and bounce, camera moves, clouds, birds, smoke, flowers, string lights. Nobody should stand frozen.
    Give each episode some new props or a new place.
-5. Set the test times `TT` in `render.py`, run `python3 render.py test`, LOOK at `sheet.jpg`. Also test a few frames 0.1-0.2 s
-   apart in moving shots. Fix anything hidden, cut off, frozen, too dark, or faces covered by captions.
+5. `python3 render.py test 0.2,1.5,2.8,...` (up to 28 times in seconds), then LOOK at `sheet.jpg`. Also test a few frames 0.1-0.2 s
+   apart in moving shots. Fix anything hidden, cut off, frozen, too dark, or faces and numbers covered by captions or cards.
 6. `python3 sound.py`, then `./render_all.sh` (run it again until it says "all done"; about 20 minutes, over several calls).
    Chunks can start mid-scene, so `draw(t)` must set everything itself (sign text too) and never rely on earlier frames.
 7. `maker/finish.sh out.mp4`. Look at frames of the finished file. 45-75 seconds, under 95 MB.
