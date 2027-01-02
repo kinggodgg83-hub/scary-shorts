@@ -1,22 +1,26 @@
 import json,numpy as np,soundfile as sf
 from kokoro_onnx import Kokoro
 k=Kokoro("kokoro.onnx","voices.bin")
-L=[("n","In this town, a new rule appears every night at nine.",.2,"fly"),
-("n","Break it, and you're gone by morning.",.4,"fly"),
-("n","Monday's rule was easy. Lock your door.",.35,"board1"),
-("n","Tuesday's rule: don't look at the streetlights.",.35,"lamp"),
-("n","My neighbor looked.",.7,"lamp"),
-("n","By Wednesday, his house was gone. Not empty. Gone.",.5,"lot"),
-("n","Thursday's rule: if something knocks, stay silent.",1.5,"door"),
-("n","So I did. But something answered for me. In my voice.",.5,"door"),
-("m","Come in.",.8,"door"),
-("n","Friday's rule: only six people live here. So I counted.",.3,"count"),
-("n","One. Two. Three. Four. Five. Six.",.4,"count"),
-("n","And then, me.",.6,"count"),
-("n","Everybody turned to look.",.7,"stare"),
-("n","Then Saturday's rule appeared, early.",.6,"board2"),
-("m","Do not let the seventh one leave.",1.3,"board2")]
-V={"n":("am_michael",1.1),"m":("am_michael",.8)}
+L=[("n","In this town, everyone has a number above their head.",.25,"street"),
+("n","You just wake up with it. And nobody knows what it counts.",.35,"street"),
+("n","Mine is twelve.",.5,"me"),
+("n","The mayor has nine hundred. So we figured bigger was better.",.3,"mayor"),
+("n","We gave him the biggest house, and all our money.",.45,"mayor"),
+("n","The baker only has two. People cross the street to avoid her.",.5,"baker"),
+("n","Then one night, our money went missing. So the mayor gave a speech.",.35,"speech"),
+("m","I have never taken a single coin from this town.",1.0,"speech"),
+("n","Nine hundred and one.",.45,"num1"),
+("m","And I would never lie to you!",.9,"speech2"),
+("n","Nine hundred and two.",.5,"num2"),
+("n","That's when I got it. The number counts your lies.",.5,"got"),
+("n","One by one, everybody looked up.",.9,"look"),
+("n","By morning, the mayor was gone. He only left his hat.",.55,"gone"),
+("n","So we picked the most honest person in town.",.3,"new"),
+("n","The baker.",.6,"new"),
+("n","I asked her what happened to the old mayor.",.35,"ask"),
+("b","Oh, him? He moved away.",1.7,"reply"),
+("n","Her two became a three.",1.6,"reply")]
+V={"n":("am_michael",1.07),"m":("bm_george",1.0),"b":("af_heart",.95)}
 out=[];t=.1;meta=[];sr=24000;out.append(np.zeros(int(.1*sr)))
 for s,x,p,sc in L:
     if x.startswith("One."):

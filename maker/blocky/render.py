@@ -2,6 +2,9 @@ import sys,json,io,os,subprocess,base64,threading,http.server,functools,numpy as
 from PIL import Image,ImageDraw,ImageFont
 from playwright.sync_api import sync_playwright
 W,H,FPS=1080,1920,30;M=json.load(open("meta.json"));TOTAL=M[-1]["end"];N=int(TOTAL*FPS)
+import soundfile as sf
+_w,_s=sf.read("voice.wav");_a=np.array([np.sqrt(np.mean(_w[int(i/30*_s):int((i+1.6)/30*_s)]**2)) if int(i/30*_s)<len(_w) else 0 for i in range(N+2)])
+MO=[int(np.digitize(x,[.02,.09,.17])) for x in _a]
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 srv=http.server.ThreadingHTTPServer(("127.0.0.1",0),Q);threading.Thread(target=srv.serve_forever,daemon=True).start()
@@ -21,24 +24,24 @@ def caption(im,t):
     for w in g:
         if sum(d.textlength(q[0],fnt)+sp for q in L[-1]+[w])>900:L.append([])
         L[-1].append(w)
-    y=1430-(len(L)-1)*50;hot=(255,214,60) if s=="n" else (255,60,50)
+    y=1430-(len(L)-1)*50;hot={"n":(255,214,60),"m":(255,90,70),"b":(255,150,190)}[s]
     for l in L:
         x=W/2-(sum(d.textlength(q[0],fnt) for q in l)+sp*(len(l)-1))/2
         for w in l:
-            d.text((x,y),w[0],font=fnt,fill=hot if s=="m" or w[1]<=t<w[2] else (255,255,255),stroke_width=10,stroke_fill=(0,0,0),anchor="lm");x+=d.textlength(w[0],fnt)+sp
+            d.text((x,y),w[0],font=fnt,fill=hot if s!="n" or w[1]<=t<w[2] else (255,255,255),stroke_width=10,stroke_fill=(0,0,0),anchor="lm");x+=d.textlength(w[0],fnt)+sp
         y+=104
-yy,xx=np.mgrid[0:H,0:W];V=(1-.5*np.clip(((xx/W-.5)**2*1.4+(yy/H-.5)**2*1.2)*2-.12,0,1))[...,None].astype(np.float32)
+yy,xx=np.mgrid[0:H,0:W];V=(1-.27*np.clip(((xx/W-.5)**2*1.4+(yy/H-.5)**2*1.2)*2-.12,0,1))[...,None].astype(np.float32)
 def frame(pg,n):
     t=n/FPS;b=pg.evaluate("t=>{draw(t);return document.querySelector('canvas').toDataURL('image/jpeg',.95)}",t)
     im=Image.open(io.BytesIO(base64.b64decode(b.split(",")[1]))).resize((W,H),Image.LANCZOS)
     im=Image.fromarray((np.asarray(im,np.float32)*V).clip(0,255).astype(np.uint8));caption(im,t);return im
 with sync_playwright() as p:
-    br=p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]);pg=br.new_page(viewport=dict(width=720,height=1280))
+    br=p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]);pg=br.new_page(viewport=dict(width=1080,height=1920))
     pg.on("pageerror",lambda e:print("ERR",e));pg.on("console",lambda e:print(e.text) if e.type=="error" else 0)
-    pg.goto(f"http://127.0.0.1:{srv.server_port}/i.html");pg.wait_for_function("window.ready",timeout=60000);pg.evaluate("m=>{window.M=m}",M)
+    pg.goto(f"http://127.0.0.1:{srv.server_port}/i.html");pg.wait_for_function("window.ready",timeout=60000);pg.evaluate("m=>{window.M=m}",M);pg.evaluate("m=>{window.MO=m}",MO)
     if sys.argv[1]=="test":
-        import time;TT=[1.2,7,9.8,11.7,12.1,18,20,24.7,25.4,28.5,32.4,33.5,36.9,41,43.6];S=Image.new("RGB",(5*400,3*711));z=time.time()
-        for i,t in enumerate(TT):S.paste(frame(pg,int(t*FPS)).resize((400,711)),(i%5*400,i//5*711))
+        import time;TT=[13,17.2]+[17.6+i*.25 for i in range(5)]+[2+i*.13 for i in range(7)]+[12.5+i*.1 for i in range(7)]+[40+i*.15 for i in range(5)]+[42.6,56.5];S=Image.new("RGB",(7*300,4*533));z=time.time()
+        for i,t in enumerate(TT):S.paste(frame(pg,int(t*FPS)).resize((300,533)),(i%7*300,i//7*533))
         print("sec/frame",(time.time()-z)/len(TT));S.save("sheet.jpg",quality=88)
     else:
         i,k=int(sys.argv[2]),int(sys.argv[3])

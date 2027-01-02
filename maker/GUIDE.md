@@ -1,19 +1,33 @@
 # How each Short is made
 
-Two styles, alternating. Check `posted.md` for the last style and every past story.
+Format since Jan 1, 2027 (the user's choice): blocky animated "In this town..." stories. No more plain scary stories.
+The `realistic` style is retired. Check `posted.md` for every past story and for an open part 1.
 
-1. `maker/setup.sh <style> <workdir>` (workdir outside this repo).
-2. Write a NEW original story: hook in the first line, twist at the end, 35-55 seconds, about 95-125 words.
-   Put it in the `L` list in `voice.py` (speaker, line, pause, scene name). Run `python3 voice.py`.
-3. Rework the visuals for that story. The scripts here are the finished code of one episode of each style:
-   reuse the engine (camera, people, houses, captions, lighting), but build new scenes, props and shots.
-   Every timing that refers to `M[n]` or a fixed second belongs to the old story and must be rewritten.
-   - blocky: `scene.js` (three.js), `render.py` (captions and frames), `sound.py`
-   - realistic: `draw.py` (painted scenes), `sound.py`
-4. `python3 render.py test` (blocky) or `python3 draw.py test` (realistic) writes `sheet.jpg`. Update the test times, LOOK at it,
-   and fix anything hidden, cut off, too dark or covered by captions.
-5. `python3 sound.py`, then render both halves: `python3 <render.py|draw.py> r 0 2` and `... r 1 2`.
-6. `maker/finish.sh out.mp4`. Under 60 seconds and under 95 MB. Look at frames of the finished file.
+## Story
+- First line starts "In this town, ..." and sets ONE strange rule or fact about the town.
+- An interesting story, not just scares: mystery, secrets, funny moments, a clue viewers can spot, and a twist at the end.
+- New idea each time, or a fresh remake of one of OUR past stories with a different rule, characters and ending.
+  Never copy another creator's script, characters or video.
+- 45 to 75 seconds, about 120-190 words. Different voices for the characters who speak.
+- Usually one full story. About one in three is a two-part story: part 1 ends on a real cliffhanger and says part 2 is tomorrow;
+  part 2 is the next day's video, opens with a one-line recap and finishes the story. Put "(Part 1)" / "(Part 2)" in the title.
+
+## Steps
+1. `maker/setup.sh blocky <workdir>` (workdir outside this repo). The code there is the finished "numbers" episode.
+2. Put the new lines in `L` in `voice.py` (speaker, line, pause, scene name). Run `python3 voice.py`.
+3. In `scene.js` keep the engine and build new scenes, props, characters and shots in `draw(t)`. Rewrite everything tied to `M[n]`,
+   the numbers over heads (`num`, `pop`) unless the story needs them, and the cues in `sound.py`.
+4. Detail and good animation are required (the user asked for this). Keep and use what is there: bending elbows and knees,
+   blinking, lips synced to speech (`o.mo=AMP(t)`), idle breathing, walk cycle, gestures while talking, reactions with overshoot,
+   props that fall and bounce, camera moves, clouds, birds, smoke, flowers, string lights. Nobody should stand frozen.
+   Give each episode some new props or a new place.
+5. Set the test times `TT` in `render.py`, run `python3 render.py test`, LOOK at `sheet.jpg`. Also test a few frames 0.1-0.2 s
+   apart in moving shots. Fix anything hidden, cut off, frozen, too dark, or faces covered by captions.
+6. `python3 sound.py`, then `./render_all.sh` (run it again until it says "all done"; about 20 minutes, over several calls).
+   Chunks can start mid-scene, so `draw(t)` must set everything itself (sign text too) and never rely on earlier frames.
+7. `maker/finish.sh out.mp4`. Look at frames of the finished file. 45-75 seconds, under 95 MB.
+8. Copy the new `scene.js`, `render.py`, `sound.py`, `voice.py` back to `maker/blocky/` if they improve the engine.
 
 Rules: fiction only; no real people, brands, existing characters or copied stories; no gore, self-harm or
-sexual content; no children being hurt. Never claim it is real footage or a real event, or Roblox gameplay.
+sexual content; no children being hurt. Never claim it is real footage, a real event or Roblox gameplay.
+Do not use Roblox's name, logo or characters; the blocky look here is our own.
