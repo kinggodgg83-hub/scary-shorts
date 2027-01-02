@@ -75,7 +75,7 @@ crowd(S("new"),S("ask")-S("new")+.6,.06);hit(S("new")+1.5,.5)
 for k,z in enumerate([72,76,79,84]):x=T(.6);add(S("new2")-.02+k*.07,.07*np.sin(2*np.pi*hz(z)*x)*np.exp(-x*6))
 ding(three,.34);boom(three+.9,.8);sting(three+.95,.05)
 efx=np.ones(N)
-for m in M:efx[int((m["t0"]+.02)*SR):int((m["t1"]-.03)*SR)]=.4
+for m in M:efx[int((m["t0"]+.02)*SR):int((m["t1"]-.03)*SR)]=.24
 efx[int(bang*SR):int((bang+.16)*SR)]=.75
 efx=np.convolve(efx,np.ones(w_)/w_,"same");fx*=efx;drone*=np.sqrt(efx)
 bed=mus*.95+drone
